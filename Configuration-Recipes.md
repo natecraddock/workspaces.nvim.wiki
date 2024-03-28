@@ -134,7 +134,7 @@ vim.api.nvim_create_autocmd({ "BufEnter", "VimEnter" }, {
       if string.len(value.path) > string.len(selected_workspace.path) then
         selected_workspace = value
       end
-    end,
+    end
 
     if selected_workspace then workspaces.open(selected_workspace.name) end
   end,
