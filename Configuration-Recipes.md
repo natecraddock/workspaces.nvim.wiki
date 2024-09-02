@@ -214,3 +214,36 @@ require("workspaces").setup({
   }
 })
 ```
+
+## Trigger telescope.find_files after telescope.workspaces
+
+You might want to move Telescope logic out of the `open` hook and into a user command like the one shown below, so that:
+
+- changing the working directory using Telescope opens a Telescope file finder
+- automatically changing the working directory by entering a file from a different workspace does not open a Telescope file finder
+
+```lua
+vim.api.nvim_create_user_command(
+  'SwitchWorkspace',
+  function(opts)
+    local buf = vim.api.nvim_get_current_buf()
+
+     cmd_id = vim.api.nvim_create_autocmd(
+       'DirChanged',
+       {
+         callback = function(args)
+           if buf == vim.api.nvim_get_current_buf() then
+             require('telescope.builtin').find_files({ cwd = args.file })
+             vim.api.nvim_del_autocmd(cmd_id)
+           end
+           
+           vim.api.nvim_set_current_dir(args.file)
+         end
+       }
+      )
+
+      require('telescope').extensions.workspaces.workspaces()
+    end,
+  { nargs = 0 }
+)
+```
